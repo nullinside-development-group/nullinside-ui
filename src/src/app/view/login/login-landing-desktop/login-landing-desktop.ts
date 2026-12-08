@@ -19,10 +19,10 @@ export class LoginLandingDesktop implements OnInit {
         // Handle any errors
         const error = params.get('error');
         if (null !== error) {
-          const errorNum: Errors = +error;
-          if (Errors.INTERNAL_ERROR === errorNum) {
+          const errorNum = +error;
+          if ((Errors.INTERNAL_ERROR as number) === errorNum) {
             this.onLoginFailed();
-          } else if (Errors.TWITCH_FAILED_TO_GENERATE_TOKEN === errorNum) {
+          } else if ((Errors.TWITCH_FAILED_TO_GENERATE_TOKEN as number) === errorNum) {
             this.onLoginFailed('Received error from twitch, it may be down temporarily');
           }
 

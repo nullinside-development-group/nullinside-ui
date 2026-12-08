@@ -34,10 +34,10 @@ export class LoginLandingWeb implements OnInit, OnDestroy {
       next: (params: ParamMap) => {
         const error = params.get('error');
         if (null !== error) {
-          const errorNum: Errors = +error;
-          if (Errors.TWITCH_ACCOUNT_HAS_NO_EMAIL === errorNum) {
+          const errorNum = +error;
+          if ((Errors.TWITCH_ACCOUNT_HAS_NO_EMAIL as number) === errorNum) {
             this.onLoginFailed('Your Twitch account must have a valid e-mail address, please add one and try again', false);
-          } else if (Errors.TWITCH_ERROR_WITH_TOKEN === errorNum) {
+          } else if ((Errors.TWITCH_ERROR_WITH_TOKEN as number) === errorNum) {
             this.onLoginFailed('Twitch failed to give us a valid token, please try again', false);
           } else {
             this.onLoginFailed('Sorry we did something wrong trying to log you in, please try again', false);
