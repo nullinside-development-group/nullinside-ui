@@ -110,8 +110,9 @@ export class ContactUsList implements OnInit {
       filteredFeedback = filteredFeedback.filter(feedback => feedback.product === this.filterByProduct());
     }
 
-    if (this.filterByStatus()) {
-      filteredFeedback = filteredFeedback.filter(feedback => feedback.status === this.filterByStatus() as ContactUsFeedbackStatus);
+    const status = this.filterByStatus();
+    if (status) {
+      filteredFeedback = filteredFeedback.filter(feedback => feedback.status.toString() === status);
     }
 
     this.feedbackSubmitted.set(filteredFeedback);

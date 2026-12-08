@@ -9,7 +9,7 @@ import {LoadingIcon} from '../../../common/components/loading-icon/loading-icon'
 import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {MatCheckbox} from '@angular/material/checkbox';
 import {TwitchBotFaq} from '../twitch-bot-faq/twitch-bot-faq';
-import {MatSnackBar} from '@angular/material/snack-bar';
+import {MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBar, MatSnackBarConfig} from '@angular/material/snack-bar';
 import {FormsModule} from '@angular/forms';
 import {Location} from '@angular/common';
 import {Auth} from '../../../service/auth';
@@ -34,6 +34,7 @@ export class TwitchBotConfig implements OnInit, OnDestroy {
   private twitchBotApi = inject(NullinsideTwitchBot);
   private auth = inject(Auth);
   private snackBar = inject(MatSnackBar);
+  private snackBarDefaults = inject(MAT_SNACK_BAR_DEFAULT_OPTIONS);
   private location = inject(Location);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -61,10 +62,10 @@ export class TwitchBotConfig implements OnInit, OnDestroy {
       next: (params: ParamMap) => {
         const error = params.get('error');
         if (null !== error) {
-          const errorNum: Errors = +error;
-          if (Errors.TWITCH_ACCOUNT_HAS_NO_EMAIL === errorNum) {
+          const errorNum = +error;
+          if ((Errors.TWITCH_ACCOUNT_HAS_NO_EMAIL as number) === errorNum) {
             this.onLoginFailed('Your Twitch account must have a valid e-mail address, please add one and try again', false);
-          } else if (Errors.TWITCH_ERROR_WITH_TOKEN === errorNum) {
+          } else if ((Errors.TWITCH_ERROR_WITH_TOKEN as number) === errorNum) {
             this.onLoginFailed('Twitch failed to log you in successfully, please try again', false);
           } else {
             this.onLoginFailed('Sorry we did something wrong trying to log you in, please try again', false);
@@ -176,18 +177,20 @@ export class TwitchBotConfig implements OnInit, OnDestroy {
         this.botEnabled.set(config.isEnabled);
         this.banKnownBots.set(config.banKnownBots);
         this.showOnHomePage.set(config.showOnHomePage);
-        this.snackBar.open('Save successful', undefined, {
-          panelClass: ['snackbar-success']
-        });
+        this.showSaveNotification('Save successful', 'snackbar-success');
       },
       error: err => {
         console.error(err);
-        this.snackBar.open('Failed to save, please try again', undefined, {
-          panelClass: ['snackbar-failure']
-        });
+        this.showSaveNotification('Failed to save, please try again', 'snackbar-failure');
       }
     }).add(() => {
       this.waitingForSave.set(false);
     });
+  }
+
+  private showSaveNotification(message: string, panelClass: string): void {
+    const config = Object.assign(new MatSnackBarConfig(), this.snackBarDefaults);
+    config.panelClass = [panelClass];
+    this.snackBar.open(message, undefined, config);
   }
 }
